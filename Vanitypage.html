@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vanity</title>
+    <link rel="icon" href="vanityicontransparent.png" type="image/png">
+    
+    <style>
+        :root {
+            --bg-color: #080808;
+            --window-bg: rgb(15, 15, 15);
+            --border-color: #1a1a1a;
+            --btn-grad-start: rgb(15, 15, 15);
+            --btn-grad-end: rgb(18, 18, 18);
+            --btn-border: #222222;
+            --text-color: rgb(150, 150, 150);
+            --title-color: rgb(150, 150, 150);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            user-select: none;
+            overflow: hidden;
+        }
+
+        canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .window {
+            position: relative;
+            background-color: var(--window-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            width: 360px;
+            padding: 30px 24px 28px 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 10;
+            animation: openWindow 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        .logo-container {
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .logo-container img {
+            width: 85px;
+            height: auto;
+            opacity: 0.9;
+            animation: iconGlow 3s ease-in-out infinite;
+            filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.24));
+        }
+
+        .main-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--title-color);
+            text-align: center;
+            margin-bottom: 22px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .form-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .btn {
+            background: linear-gradient(180deg, var(--btn-grad-start) 0%, var(--btn-grad-end) 100%);
+            border: 1px solid var(--btn-border);
+            border-radius: 4px;
+            height: 38px;
+            color: var(--text-color);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            text-decoration: none;
+            transition: all 0.15s ease;
+            position: relative;
+            outline: none;
+            width: 100%;
+        }
+
+        .btn-content {
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+
+        .btn img, .btn svg {
+            width: 16px;
+            height: 16px;
+            opacity: 0.65;
+            margin-right: 12px;
+            transition: opacity 0.15s ease;
+            stroke: var(--text-color);
+        }
+
+        .btn-text {
+            flex-grow: 1;
+            text-align: center;
+            margin-right: 28px; 
+        }
+
+        .btn:hover {
+            border-color: #333333;
+            color: #ffffff;
+        }
+
+        .btn:hover img, .btn:hover svg {
+            opacity: 0.95;
+            stroke: #ffffff;
+        }
+
+        .btn:active {
+            background: linear-gradient(180deg, rgb(10, 10, 10) 0%, rgb(12, 12, 12) 100%);
+        }
+
+        .btn.loading {
+            animation: buttonPulse 0.8s ease-in-out;
+        }
+
+        @keyframes buttonPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .status-msg {
+            margin-top: 16px;
+            font-size: 11px;
+            font-weight: 700;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: none;
+            animation: fadeIn 0.2s ease forwards;
+        }
+
+        .status-success {
+            color: #00ffaa;
+        }
+
+        .status-error {
+            color: #ff4d4d;
+        }
+
+        .key-row {
+            display: none;
+            opacity: 0;
+            transform: translateY(12px);
+            transition: opacity 0.24s ease, transform 0.24s ease;
+            margin-top: 12px;
+            gap: 8px;
+            align-items: center;
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--btn-border);
+            background: linear-gradient(180deg, var(--btn-grad-start) 0%, var(--btn-grad-end) 100%);
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,0.02);
+        }
+
+        .key-row.show {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .key-text {
+            flex: 1;
+            color: var(--text-color);
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 13px;
+            line-height: 1.4;
+            letter-spacing: 0.08em;
+            word-break: break-all;
+            text-align: center;
+            min-width: 0;
+        }
+
+        .copy-btn {
+            background: linear-gradient(180deg, var(--btn-grad-start) 0%, var(--btn-grad-end) 100%);
+            border: 1px solid var(--btn-border);
+            border-radius: 6px;
+            width: 29px;
+            height: 29px;
+            display: inline-flex;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            color: #c2c7d5;
+            transition: all 0.15s ease;
+            flex-shrink: 0;
+        }
+
+        .copy-btn:hover {
+            border-color: #333333;
+            color: #ffffff;
+        }
+
+        .copy-btn svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+        }
+
+        .btn.invalid {
+            border-color: #ff4d4d;
+            color: #ff4d4d;
+            animation: shake 0.35s ease-in-out;
+        }
+
+        .btn.invalid img,
+        .btn.invalid svg {
+            opacity: 1;
+            stroke: #ff4d4d;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-3px); }
+            75% { transform: translateX(3px); }
+        }
+
+        @keyframes openWindow {
+            from {
+                opacity: 0;
+                transform: scale(0.96) translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        @keyframes iconGlow {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 0.9;
+                filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.24)) drop-shadow(0 0 18px rgba(255, 255, 255, 0.16));
+            }
+            50% {
+                transform: scale(1.04);
+                opacity: 1;
+                filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.4)) drop-shadow(0 0 28px rgba(255, 255, 255, 0.24));
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .loading-dots {
+            display: inline-flex;
+            gap: 3px;
+        }
+
+        .loading-dots span {
+            width: 4px;
+            height: 4px;
+            background-color: currentColor;
+            border-radius: 50%;
+            animation: dotPulse 1.4s infinite ease-in-out both;
+        }
+
+        .loading-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .loading-dots span:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes dotPulse {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Canvas para el fondo de estrellas -->
+    <canvas id="c"></canvas>
+
+    <div class="window">
+        <!-- Logo transparente de Vanity -->
+        <div class="logo-container">
+            <img src="vanityicontransparent.png" alt="Vanity Logo">
+        </div>
+
+        <!-- Título -->
+        <h2 class="main-title">Vanity</h2>
+
+        <!-- Acciones -->
+        <div class="form-container">
+            <!-- Get Key Button -->
+            <button class="btn" id="getKeyBtn">
+                <div class="btn-content">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff4d4d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-satellite-dish-icon lucide-satellite-dish"><path d="M4 10a7.31 7.31 0 0 0 10 10Z"/><path d="m9 15 3-3"/><path d="M17 13a6 6 0 0 0-6-6"/><path d="M21 13A10 10 0 0 0 11 3"/></svg>
+                    <span class="btn-text">Get Key</span>
+                </div>
+            </button>
+
+            <!-- Download Button -->
+            <a href="Vanity.zip" download="Vanity.zip" class="btn" id="downloadBtn">
+                <div class="btn-content">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
+                    <span class="btn-text">Download</span>
+                </div>
+            </a>
+        </div>
+
+        <!-- Feedback -->
+        <div class="status-msg" id="statusMessage"></div>
+        <div class="key-row" id="keyRow">
+            <span class="key-text" id="keyDisplay"></span>
+            <button class="copy-btn" id="copyKeyBtn" type="button" aria-label="Copiar key">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-copy-icon lucide-copy"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const getKeyBtn = document.getElementById('getKeyBtn');
+        const statusMsg = document.getElementById('statusMessage');
+        const copyKeyBtn = document.getElementById('copyKeyBtn');
+        const keyRow = document.getElementById('keyRow');
+        const keyDisplay = document.getElementById('keyDisplay');
+        const copyIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-copy-icon lucide-copy"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`;
+        const checkIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check-icon lucide-check"><path d="M20 6 9 17l-5-5"/></svg>`;
+        const KEY_COOLDOWN_MS = 10000;
+        let lastKeyTime = 0;
+
+        function showStatus(text, type) {
+            if (!text) {
+                statusMsg.style.display = 'none';
+                return;
+            }
+            statusMsg.style.display = 'block';
+            statusMsg.textContent = text;
+            statusMsg.className = 'status-msg'; // reset
+            
+            if (type === 'success') {
+                statusMsg.classList.add('status-success');
+            } else if (type === 'error') {
+                statusMsg.classList.add('status-error');
+            }
+        }
+
+        function showKeyRow() {
+            keyRow.style.display = 'flex';
+            requestAnimationFrame(() => keyRow.classList.add('show'));
+        }
+
+        function hideKeyRow() {
+            keyRow.classList.remove('show');
+            setTimeout(() => {
+                if (!keyRow.classList.contains('show')) {
+                    keyRow.style.display = 'none';
+                }
+            }, 260);
+        }
+
+        copyKeyBtn.addEventListener('click', () => {
+            const currentKey = keyDisplay.textContent.trim();
+            if (!currentKey) {
+                showStatus("No hay key para copiar", "error");
+                return;
+            }
+            navigator.clipboard.writeText(currentKey).then(() => {
+                copyKeyBtn.innerHTML = checkIcon;
+                setTimeout(() => {
+                    copyKeyBtn.innerHTML = copyIcon;
+                }, 1500);
+            }).catch(() => {
+                showStatus("Error copiando la key", "error");
+            });
+        });
+
+        getKeyBtn.addEventListener('click', async () => {
+            const now = Date.now();
+            const elapsed = now - lastKeyTime;
+            if (elapsed < KEY_COOLDOWN_MS) {
+                getKeyBtn.classList.add('invalid');
+                setTimeout(() => getKeyBtn.classList.remove('invalid'), 360);
+                return;
+            }
+
+            try {
+                lastKeyTime = now;
+                getKeyBtn.disabled = true;
+                getKeyBtn.style.pointerEvents = 'none';
+                getKeyBtn.classList.add('loading');
+                keyDisplay.textContent = '';
+                const textSpan = getKeyBtn.querySelector('.btn-text');
+                const originalText = textSpan.textContent;
+                
+                textSpan.innerHTML = `Connecting <div class="loading-dots"><span></span><span></span><span></span></div>`;
+
+                const response = await fetch('https://raw.githubusercontent.com/zyresrcs/Vanity/refs/heads/main/keys.json');
+                await new Promise(resolve => setTimeout(resolve, 600)); // Delay premium
+
+                if (!response.ok) {
+                    throw new Error('No keys.json');
+                }
+
+                const payload = await response.json();
+                const keys = Array.isArray(payload) ? payload : payload.keys || [];
+
+                if (!keys.length) {
+                    throw new Error('No keys available');
+                }
+
+                const randomIndex = Math.floor(Math.random() * keys.length);
+                const randomKey = keys[randomIndex];
+
+                keyDisplay.textContent = randomKey;
+                copyKeyBtn.innerHTML = copyIcon;
+                showKeyRow();
+
+                showStatus("", "success");
+                textSpan.textContent = originalText;
+            } catch (error) {
+                console.error(error);
+                showStatus("OFFLINE / ERROR", "error");
+                keyDisplay.textContent = '';
+                hideKeyRow();
+                getKeyBtn.querySelector('.btn-text').textContent = "Get Key";
+            } finally {
+                getKeyBtn.disabled = false;
+                getKeyBtn.style.pointerEvents = 'auto';
+                getKeyBtn.classList.remove('loading');
+            }
+        });
+
+        (function(){
+            const canvas = document.getElementById('c'), ctx = canvas.getContext('2d');
+            let W, H, stars = [], shooters = [], t = 0, rafId = null, iv = null;
+            
+            function resize(){ 
+                W = canvas.width = window.innerWidth; 
+                H = canvas.height = window.innerHeight; 
+            }
+            resize(); 
+            window.addEventListener('resize', resize);
+            
+            for(let i = 0; i < 280; i++) {
+                stars.push({
+                    x: Math.random() * window.innerWidth, 
+                    y: Math.random() * window.innerHeight,
+                    r: Math.random() * 1.1 + 0.2, 
+                    a: Math.random() * 0.45 + 0.1,
+                    ts: Math.random() * 0.02 + 0.004, 
+                    to: Math.random() * Math.PI * 2,
+                    col: Math.random() < 0.15 ? `hsla(${210 + Math.random() * 50},55%,78%,`
+                        : Math.random() < 0.1 ? `hsla(${32 + Math.random() * 18},65%,82%,`
+                        : `hsla(0,0%,${68 + Math.random() * 22}%,`
+                });
+            }
+            
+            function spawn(){
+                const a = (Math.random() * 20 + 8) * Math.PI / 180, s = Math.random() * 5 + 5;
+                shooters.push({
+                    x: Math.random() * W * 0.7 + W * 0.1, 
+                    y: Math.random() * H * 0.35,
+                    vx: Math.cos(a) * s, 
+                    vy: Math.sin(a) * s, 
+                    len: Math.random() * 90 + 50, 
+                    life: 1, 
+                    decay: Math.random() * 0.02 + 0.01
+                });
+            }
+            
+            let lt = null;
+            function draw(now){
+                if(!lt) lt = now;
+                const dt = Math.min((now - lt) / 1000, 0.05); 
+                lt = now; 
+                t += dt;
+                ctx.clearRect(0, 0, W, H);
+                
+                for(const s of stars){
+                    const a = s.a * (0.55 + 0.45 * Math.sin(t * s.ts * 60 + s.to));
+                    ctx.beginPath(); 
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fillStyle = s.col + a + ')'; 
+                    ctx.fill();
+                }
+                
+                for(let i = shooters.length - 1; i >= 0; i--){
+                    const s = shooters[i], m = Math.hypot(s.vx, s.vy);
+                    const tx = s.x - s.vx * (s.len / m), ty = s.y - s.vy * (s.len / m);
+                    const g = ctx.createLinearGradient(tx, ty, s.x, s.y);
+                    g.addColorStop(0, 'rgba(180,210,255,0)');
+                    g.addColorStop(0.7, `rgba(200,225,255,${s.life * 0.35})`);
+                    g.addColorStop(1, `rgba(230,245,255,${s.life})`);
+                    ctx.beginPath(); 
+                    ctx.moveTo(tx, ty); 
+                    ctx.lineTo(s.x, s.y);
+                    ctx.strokeStyle = g; 
+                    ctx.lineWidth = 1.2; 
+                    ctx.stroke();
+                    ctx.beginPath(); 
+                    ctx.arc(s.x, s.y, 1.1, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(240,248,255,${s.life * 0.85})`; 
+                    ctx.fill();
+                    s.x += s.vx * dt * 60; 
+                    s.y += s.vy * dt * 60; 
+                    s.life -= s.decay;
+                    if(s.life <= 0) shooters.splice(i, 1);
+                }
+                rafId = requestAnimationFrame(draw);
+            }
+            
+            function start(){ 
+                if(!rafId){ 
+                    lt = null; 
+                    rafId = requestAnimationFrame(draw); 
+                    iv = setInterval(spawn, 1800); 
+                } 
+            }
+            function stop(){ 
+                cancelAnimationFrame(rafId); 
+                rafId = null; 
+                clearInterval(iv); 
+                iv = null; 
+            }
+            
+            start();
+            document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
+        })();
+    </script>
+</body>
+</html>
