@@ -3,137 +3,376 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <meta name="theme-color" content="#0f0f0f">
     <title>Vanity · Key</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='70 130 860 750' fill='%23616161'%3E%3Cpath d='M135 130L282 130L468 485Q500 520 532 485L718 130L865 130Q930 130 905 198L548 842Q500 900 452 842L95 198Q70 130 135 130Z'/%3E%3C/svg%3E">
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0 }
-        body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 64px 24px; background: #0f0f0f; color: #666; font-family: Inter, 'Segoe UI', system-ui, sans-serif; user-select: none; overflow-x: hidden }
-        .corner { position: fixed; top: 10px; left: 10px; width: 19px }
-        main { position: relative; z-index: 1; width: 100%; max-width: 360px; text-align: center }
-        .logo { width: 48px; display: block; margin: 0 auto 28px }
-        h1 { font-size: 40px; font-weight: 600; color: #bababa }
-        .sub { font-size: 15px; margin-top: 4px }
-        .sub b { color: #8a8a8a }
-        #key { margin: 28px 0 12px; padding: 18px 12px; border: 1px solid #262626; border-radius: 10px; background: #141414; color: #e6e6e6; font: 16px Consolas, monospace; letter-spacing: .08em; word-break: break-all; user-select: none }
-        .row { width: 100%; display: flex; align-items: center; gap: 14px; padding: 0 10px; height: 41px; border: 0; border-radius: 8px; background: none; color: #aaa; font: 600 14px Inter, 'Segoe UI', sans-serif; text-decoration: none; cursor: pointer; transition: background .2s, padding .25s cubic-bezier(.22, 1, .36, 1) }
-        .row:hover { background: #1a1a1a; padding-left: 14px; color: #e6e6e6 }
-        .row:focus-visible { outline: 1px solid #999 }
-        .row:disabled { opacity: .4; cursor: default }
-        .row svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
-        .row small { margin-left: auto; font-size: 11px; font-weight: 400; color: #666 }
-        .tips { margin-top: 28px; font-size: 12px }
-        .tips a { color: inherit; text-decoration: none; margin-left: 8px }
-        .tips a:hover { color: #aaa }
-        #wave { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none }
-        * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none }
-        .corner, #wave { animation: fade 1.4s ease both }
-        main>* { animation: enter .9s cubic-bezier(.16, 1, .3, 1) both }
-        main>:nth-child(2) { animation-delay: .12s }
-        main>:nth-child(3) { animation-delay: .2s }
-        main>:nth-child(4) { animation-delay: .3s }
-        main>:nth-child(5) { animation-delay: .4s }
-        main>:nth-child(6) { animation-delay: .47s }
-        main>:nth-child(7) { animation-delay: .56s }
-        main>.logo { animation: logo 1.1s cubic-bezier(.34, 1.56, .64, 1) both }
-        @keyframes fade { from { opacity: 0 } }
-        @keyframes enter { from { opacity: 0; translate: 0 16px; filter: blur(8px) } }
-        @keyframes logo { from { opacity: 0; scale: .5; rotate: -12deg; filter: blur(10px) } }
-        @media(prefers-reduced-motion:reduce) { * { animation: none !important; transition: none !important } }
-        #key { cursor: pointer }
-        #key:focus-visible { outline: 1px solid #999 }
-        #val { display: inline-block; transition: filter .35s }
-        #val.hide { filter: blur(7px) }
-        .by { position: fixed; left: 0; right: 0; text-align: center; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); font-size: 12px; color: #666; animation: fade 1.4s .6s ease both }
+        :root {
+            color-scheme: dark;
+            --bg: #0f0f0f;
+            --text: #ededed;
+            --muted: #8a8a8a;
+            --ease: cubic-bezier(.16, 1, .3, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: grid;
+            grid-template-rows: 1fr auto;
+            background: var(--bg);
+            color: var(--muted);
+            font: 14px/1.5 Inter, 'Segoe UI', system-ui, sans-serif;
+            overflow-x: hidden;
+        }
+
+        button {
+            border: 0;
+            background: none;
+            color: inherit;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        a,
+        button {
+            border-radius: 8px;
+            transition: color .2s, background .2s, opacity .2s;
+        }
+
+        a:hover {
+            color: var(--text);
+        }
+
+        :focus-visible {
+            outline: 1px solid var(--muted);
+            outline-offset: 4px;
+        }
+
+        #wave {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            animation: fade 2s ease both;
+        }
+
+        main {
+            position: relative;
+            place-self: center;
+            width: 100%;
+            max-width: 480px;
+            padding: 48px 24px;
+            text-align: center;
+        }
+
+        .logo {
+            display: block;
+            width: 28px;
+            margin: 0 auto 40px;
+            fill: #616161;
+        }
+
+        h1 {
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        #key {
+            display: block;
+            width: 100%;
+            margin: 12px 0 40px;
+            padding: 8px 0;
+            color: var(--text);
+            font: clamp(17px, 5vw, 22px)/1.5 ui-monospace, Consolas, Menlo, monospace;
+            letter-spacing: .04em;
+            overflow-wrap: anywhere;
+            text-wrap: balance;
+        }
+
+        #key:disabled {
+            color: var(--muted);
+            font: inherit;
+            line-height: 33px;
+            letter-spacing: 0;
+            cursor: default;
+        }
+
+        #val {
+            display: inline-block;
+            transition: filter .4s var(--ease), opacity .4s var(--ease);
+        }
+
+        #val.hide {
+            filter: blur(9px);
+            opacity: .7;
+        }
+
+        #key:hover #val.hide {
+            opacity: 1;
+        }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .actions>* {
+            min-width: 116px;
+            height: 44px;
+            padding: 0 20px;
+            line-height: 44px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        #copy {
+            background: var(--text);
+            color: var(--bg);
+        }
+
+        #copy:hover {
+            background: #fff;
+        }
+
+        #copy:disabled {
+            opacity: .3;
+            cursor: default;
+        }
+
+        footer {
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 24px calc(12px + env(safe-area-inset-bottom, 0px));
+            font-size: 12px;
+            animation: fade 1.4s .5s ease both;
+        }
+
+        footer>* {
+            padding: 8px 0;
+        }
+
+        main>* {
+            animation: enter .9s var(--ease) both;
+        }
+
+        main>:nth-child(2) {
+            animation-delay: .08s;
+        }
+
+        main>:nth-child(3) {
+            animation-delay: .14s;
+        }
+
+        main>:nth-child(4) {
+            animation-delay: .22s;
+        }
+
+        @keyframes fade {
+            from {
+                opacity: 0;
+            }
+        }
+
+        @keyframes enter {
+            from {
+                opacity: 0;
+                translate: 0 10px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
     </style>
 </head>
 
 <body>
-    <canvas id="wave"></canvas>
+    <canvas id="wave" aria-hidden="true"></canvas>
+
     <main>
-        <svg class="logo" viewBox="70 130 860 750" fill="#616161" role="img" aria-label="Vanity">
+        <svg class="logo" viewBox="70 130 860 750" role="img" aria-label="Vanity">
             <path d="M135 130L282 130L468 485Q500 520 532 485L718 130L865 130Q930 130 905 198L548 842Q500 900 452 842L95 198Q70 130 135 130Z" />
         </svg>
-        <h1>Your key</h1>
-        <p class="sub">Paste it into <b>Vanity</b> to start writing Luau.</p>
-        <div id="key" role="button" tabindex="0" title="Show or hide key" aria-label="Show or hide key"><span id="val">Loading…</span></div>
-        <button class="row" id="copy" disabled><svg viewBox="0 0 24 24">
-                <rect x="8" y="8" width="13" height="13" rx="2" />
-                <path d="M4 16V5a2 2 0 0 1 2-2h10" />
-            </svg><span>Copy key</span><small id="note">Copy it to your clipboard.</small></button>
-        <a class="row" href="Vanity.zip" download><svg viewBox="0 0 24 24">
-                <path d="M12 3v12m-5-5 5 5 5-5M4 20h16" />
-            </svg>Download<small>Get the latest Vanity.</small></a>
-        <p class="tips"><b>Problems?</b><a href="https://discord.gg/cs7Jhuqaxd" target="_blank" rel="noopener">discord.gg/cs7Jhuqaxd</a></p>
-    </main>
-    <footer class="by">ui by l8z4</footer>
-    <script>
-        const $ = id => document.getElementById(id), box = $('key'), val = $('val'), copy = $('copy'), note = $('note'), cv = $('wave'), ctx = cv.getContext('2d');
-        let key = '', list = [], W, H;
-        const setKey = k => {
-            key = k;
-            try { localStorage.setItem('vanityKey', k) } catch (e) {}
-            val.textContent = k;
-            val.className = 'hide';
-        };
-        const toggle = () => { if (key) val.classList.toggle('hide') };
-        box.onclick = toggle;
-        box.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle() } };
-        (async () => {
-            try {
-                const r = await fetch('https://raw.githubusercontent.com/zyresrcs/Vanity/refs/heads/main/keys.json');
-                if (!r.ok) throw 0;
-                const d = await r.json(), keys = Array.isArray(d) ? d : d.keys || [];
-                if (!keys.length) throw 0;
-                list = keys;
-                let saved;
-                try { saved = localStorage.getItem('vanityKey') } catch (e) {}
-                setKey(keys.includes(saved) ? saved : keys[Math.random() * keys.length | 0]);
-                copy.disabled = false;
-            } catch (e) { val.textContent = 'Couldn’t load your key. Reload the page.' }
-        })();
-        copy.onclick = () => navigator.clipboard.writeText(key).then(() => note.textContent = 'Copied.', () => note.textContent = 'Couldn’t copy. Try again.');
 
-        const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, LINES = 6;
-        const waves = Array.from({ length: LINES }, (_, i) => {
-            const r = n => { const v = Math.sin((i + 1) * 127.1 + n * 311.7) * 43758.5453; return v - Math.floor(v) }, big = i % 4 === 1;
-            return { y: (i + .5) / LINES, a: big ? .085 : .03 + r(1) * .025, amp: big ? .1 : .03 + r(2) * .035, k1: .7 + r(3) * .6, k2: 1.5 + r(4) * .9, p1: r(5) * 6.28, p2: r(6) * 6.28, v: (.04 + r(7) * .05) * (i % 2 ? 1 : -1) };
-        });
-        function size() {
-            const p = devicePixelRatio || 1;
-            cv.width = (W = innerWidth) * p;
-            cv.height = (H = innerHeight) * p;
-            ctx.setTransform(p, 0, 0, p, 0, 0);
-            if (calm) draw(0);
-        }
-        function draw(ms) {
-            const t = ms / 1000;
-            ctx.clearRect(0, 0, W, H);
-            for (const l of waves) {
-                ctx.strokeStyle = `rgba(255,255,255,${l.a})`;
-                ctx.beginPath();
-                for (let x = 0; x <= W + 8; x += 8) {
-                    const u = x / Math.max(W, 700) * 6.28;
-                    ctx.lineTo(x, H * (l.y + l.amp * (Math.sin(u * l.k1 + l.p1 + t * l.v) + .4 * Math.sin(u * l.k2 + l.p2 - t * l.v * 1.4))));
-                }
-                ctx.stroke();
+        <h1 id="note" aria-live="polite">Your Vanity key</h1>
+
+        <button id="key" type="button" title="Show or hide key" disabled><span id="val">Loading…</span></button>
+
+        <div class="actions">
+            <button id="copy" type="button" aria-live="polite" disabled>Copy key</button>
+            <a href="Vanity.zip" download>Download</a>
+        </div>
+    </main>
+
+    <footer>
+        <a href="https://discord.gg/cs7Jhuqaxd" target="_blank" rel="noopener">Get help on Discord</a>
+        <span>ui by l8z4</span>
+    </footer>
+
+    <script>
+        const KEYS_URL = 'https://raw.githubusercontent.com/zyresrcs/Vanity/refs/heads/main/keys.json';
+        const STORAGE_KEY = 'vanityKey';
+
+        const $ = id => document.getElementById(id);
+        const box = $('key');
+        const val = $('val');
+        const copy = $('copy');
+        const note = $('note');
+        const canvas = $('wave');
+        const ctx = canvas.getContext('2d');
+        const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        let key = '';
+        let list = [];
+        let width = 0;
+        let height = 0;
+        let pulseAt = -Infinity;
+
+        const pick = items => items[Math.random() * items.length | 0];
+
+        const readSaved = () => {
+            try {
+                return localStorage.getItem(STORAGE_KEY);
+            } catch {
+                return null;
             }
+        };
+
+        const setKey = value => {
+            key = value;
+            val.textContent = value;
+            val.className = 'hide';
+
+            try {
+                localStorage.setItem(STORAGE_KEY, value);
+            } catch {}
+        };
+
+        const flash = (element, text) => {
+            element.dataset.label ??= element.textContent;
+            element.textContent = text;
+            clearTimeout(element.timer);
+            element.timer = setTimeout(() => element.textContent = element.dataset.label, 1800);
+        };
+
+        const load = async () => {
+            box.disabled = true;
+            copy.disabled = true;
+            copy.textContent = 'Copy key';
+            val.textContent = 'Loading…';
+
+            try {
+                const response = await fetch(KEYS_URL);
+                if (!response.ok) throw new Error('Request failed');
+
+                const data = await response.json();
+                list = Array.isArray(data) ? data : data.keys || [];
+                if (!list.length) throw new Error('No keys found');
+
+                const saved = readSaved();
+                setKey(list.includes(saved) ? saved : pick(list));
+                box.disabled = false;
+            } catch {
+                val.textContent = 'Couldn’t load your key.';
+                copy.textContent = 'Try again';
+            }
+
+            copy.disabled = false;
+        };
+
+        const copyKey = async () => {
+            try {
+                await navigator.clipboard.writeText(key);
+                pulseAt = performance.now();
+                flash(copy, 'Copied');
+            } catch {
+                flash(copy, 'Couldn’t copy');
+            }
+        };
+
+        const changeKey = () => {
+            if (!key) return;
+
+            const others = list.filter(item => item !== key);
+            if (!others.length) return flash(note, 'No other key available');
+
+            setKey(pick(others));
+            flash(note, 'New key ready');
+        };
+
+        const draw = ms => {
+            const time = ms / 1000;
+            const elapsed = (ms - pulseAt) / 1000;
+            const pulse = elapsed >= 0 ? Math.min(elapsed * 6, 1) * Math.exp(-elapsed * 1.6) : 0;
+            const amplitude = height * (.05 + pulse * .04);
+
+            ctx.clearRect(0, 0, width, height);
+            ctx.strokeStyle = `rgba(255, 255, 255, ${.1 + pulse * .25})`;
+            ctx.beginPath();
+
+            for (let x = 0; x <= width + 6; x += 6) {
+                const angle = x / Math.max(width, 700) * Math.PI * 2;
+                const offset = Math.sin(angle + time * .12) + .4 * Math.sin(angle * 2.1 - time * .17);
+                ctx.lineTo(x, height * .82 + amplitude * offset);
+            }
+
+            ctx.stroke();
             if (!calm) requestAnimationFrame(draw);
-        }
-        addEventListener('resize', size);
-        size();
-        if (!calm) requestAnimationFrame(draw);
-        for (const ev of ['contextmenu', 'selectstart', 'dragstart']) document.addEventListener(ev, e => e.preventDefault());
-        document.addEventListener('keydown', e => {
-            if (!(e.ctrlKey && e.altKey && e.code === 'KeyR') || e.repeat) return;
-            e.preventDefault();
-            const others = list.filter(k => k !== key);
-            if (!others.length) return void (note.textContent = 'No other key available.');
-            setKey(others[Math.random() * others.length | 0]);
-            note.textContent = 'New key ready.';
+        };
+
+        const resize = () => {
+            const ratio = devicePixelRatio || 1;
+            width = innerWidth;
+            height = innerHeight;
+            canvas.width = width * ratio;
+            canvas.height = height * ratio;
+            ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+            if (calm) draw(0);
+        };
+
+        box.addEventListener('click', () => val.classList.toggle('hide'));
+        copy.addEventListener('click', () => key ? copyKey() : load());
+        addEventListener('resize', resize);
+
+        document.addEventListener('keydown', event => {
+            if (!event.ctrlKey || !event.altKey || event.code !== 'KeyR' || event.repeat) return;
+            event.preventDefault();
+            changeKey();
         });
+
+        for (const name of ['contextmenu', 'selectstart', 'dragstart']) {
+            document.addEventListener(name, event => event.preventDefault());
+        }
+
+        resize();
+        if (!calm) requestAnimationFrame(draw);
+        load();
     </script>
 </body>
 
 </html>
-<!-- ui by l8z4 -->
+<!-- source by l8z4 -->
